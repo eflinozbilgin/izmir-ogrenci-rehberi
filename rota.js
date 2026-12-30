@@ -7,10 +7,9 @@
   const HIZ = { car: [95, 70, 42, 36, 30, 24], bike: [0, 13, 15, 15, 15, 14], foot: [0, 4.6, 4.8, 4.8, 4.8, 4.8] };
   const hiz = (k, t) => t === 'car' && k.bag ? 38 : HIZ[t][k.c];
 
-  let komsu;
   function komsuluk(Y) {
-    if (komsu) return komsu;
-    komsu = Array.from({ length: Y.v }, () => []);
+    if (Y.komsu) return Y.komsu;
+    const komsu = Y.komsu = Array.from({ length: Y.v }, () => []);
     Y.K.forEach((k, i) => { komsu[k.a].push(i); if (k.b !== k.a) komsu[k.b].push(i); });
     return komsu;
   }
@@ -157,7 +156,7 @@
       try {
         const l = (await osrm([a, b], tur, iptal)).slice(0, 3);
         // Servis tek yol verdiyse alternatifi kendi ağımızda bulup servise üzerinden geçirtiyoruz.
-        if (l.length < 3 && l[0].m > 1500) {
+        if (l.length < 3 && l[0].m > 1500 && l[0].m < 150000) {
           try {
             for (const y of await yerel(a, b, tur)) {
               if (l.length >= 3 || iptal?.aborted) break;

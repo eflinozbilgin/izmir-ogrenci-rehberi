@@ -5,15 +5,18 @@
   const DEPO = 'izmir-rehber-dil-v1', KOK = document.documentElement, dinle = [];
   let en = false; try { en = localStorage.getItem(DEPO) === 'en'; } catch { /* varsayılan Türkçe */ }
   const S = new Map(Object.entries(window.EN.SOZ)), Y = window.EN.YER;
-  for (const p of window.YERLER) { const e = Y[p.id]; if (!e) continue; if (e[0]) S.set(p.n, e[0]); if (e[1] && p.d) S.set(p.d, e[1]); }
+  // İl değişince o ilin İngilizce adları sözlüğe eklenir.
+  function yerler(l) { for (const p of l) { const e = Y[p.id]; if (e) { if (e[0]) S.set(p.n, e[0]); if (e[1] && p.d) S.set(p.d, e[1]); } else if (p.en && !S.has(p.n)) S.set(p.n, p.en); } }
 
   // saatler: "Pzt–Cum 09.00–17.00, Cmt–Paz kapalı" gibi kalıplar
   const ZAMAN = { 'Her gün': 'Every day', Pazartesi: 'Monday', Salı: 'Tuesday', Çarşamba: 'Wednesday', Perşembe: 'Thursday', Cumartesi: 'Saturday', Cuma: 'Friday', Pazar: 'Sunday', Pzt: 'Mon', Sal: 'Tue', Çar: 'Wed', Per: 'Thu', Cum: 'Fri', Cmt: 'Sat', Paz: 'Sun', 'Açık – saat yayımlanmamış': 'open – hours not published', kapalı: 'closed', '24 saat': '24 hours', gişe: 'ticket desk', 'Yamaç Evler': 'Terrace Houses', 'St. Jean': 'St John\'s', kale: 'castle', MEB: 'Ministry of Education', 'kendi sitesinde hafta içi': 'its own site says weekdays' };
   const ZK = Object.keys(ZAMAN).sort((a, b) => b.length - a.length), ZR = new RegExp(ZK.join('|'), 'g'), ZT = new RegExp(`^(?:${ZK.join('|')}|[\\d\\s.,:;–/()-])+$`);
   for (const g of ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']) S.set(g, ZAMAN[g]);
-  const BOS = { 'kampüs noktası': 'campus places', 'gezi ve lezzet durağı': 'sights and food stops', 'kütüphane ve kafe': 'libraries and cafés', eczane: 'pharmacies', 'hastane ve sağlık merkezi': 'hospitals and health centres' };
+  const BOS = { 'kampüs noktası': 'campus places', 'gezi ve lezzet durağı': 'sights and food stops', 'kütüphane ve kafe': 'libraries and cafés', eczane: 'pharmacies', 'hastane ve sağlık merkezi': 'hospitals and health centres', 'market, banka ve ATM': 'shops, banks and ATMs' };
   const KALIP = [
-    [/^([\d.,]+) (kampüs noktası|gezi ve lezzet durağı|kütüphane ve kafe|eczane|hastane ve sağlık merkezi)$/, (_, n, t) => n === '1' ? '1 place' : `${n} ${BOS[t]}`],
+    [/^([\d.,]+) (kampüs noktası|gezi ve lezzet durağı|kütüphane ve kafe|eczane|hastane ve sağlık merkezi|market, banka ve ATM)$/, (_, n, t) => n === '1' ? '1 place' : `${n} ${BOS[t]}`],
+    [/^(\d+) üniversite kampüsü, ([\d.,]+) yer$/, (_, u, n) => `${u} university campus${u === '1' ? '' : 'es'}, ${n} places`], [/^([\d.,]+) yer$/, '$1 places'], [/^(\d+) notun var$/, 'you have $1 notes'],
+    [/^(\S+) rehberi açıldı\.$/, 'Now showing $1.'], [/^(\S+) ilindesin, (\S+) rehberini açtım\.$/, 'You are in $1, so I opened its guide.'], [/^(\S+) ilinin verisi bu cihazda yok\. İnternete bağlanınca açılır\.$/, 'The data for $1 is not on this device yet. Connect to the internet to open it.'], [/^İl değiştir, şu an (.+)$/, 'Change province, now $1'],
     [/^Bu noktada (\d+) yer var$/, '$1 places at this point'],
     [/^(.+) ve aynı noktadaki (\d+) yer$/, (_, a, n) => `${c(a)} and ${n} more at the same point`],
     [/^([\d.,]+) yeri göster$/, (_, n) => `Show ${n} place${n === '1' ? '' : 's'}`], [/^en çok (.+)$/, 'up to $1'], [/^(.+) uzakta$/, '$1 away'],
@@ -60,11 +63,11 @@
     for (const m of l) { if (m.type === 'childList') m.addedNodes.forEach(gez); else if (m.type === 'characterData') metin(m.target); else ozellik(m.target, m.attributeName); }
     goz.takeRecords(); // kendi değişikliklerimiz yeniden işlenmesin
   });
-  function uygula() { KOK.lang = en ? 'en' : 'tr'; gez(document.body); document.title = c('İzmir Öğrenci Rehberi'); goz.takeRecords(); dugme(); }
+  function uygula() { KOK.lang = en ? 'en' : 'tr'; gez(document.body); document.title = c('Türkiye Öğrenci Rehberi'); goz.takeRecords(); dugme(); }
   function dugme() { const b = document.getElementById('dil'); if (b) { b.textContent = en ? 'TR' : 'EN'; b.lang = en ? 'tr' : 'en'; b.setAttribute('aria-label', en ? 'Türkçeye geç' : 'Switch to English'); b.title = en ? 'Türkçe' : 'English'; } }
-  window.Dil = {
+  window.Dil = { yerler,
     get en() { return en; }, get yerel() { return en ? 'en-GB' : 'tr'; }, c,
-    ara: p => [Y[p.id]?.[0], S.get(p.c), ...(p.r || []).map(r => S.get(r[1]))].filter(Boolean).join(' '),
+    ara: p => [Y[p.id]?.[0], p.en, S.get(p.c), ...(p.r || []).map(r => S.get(r[1]))].filter(Boolean).join(' '),
     degisince: f => dinle.push(f)
   };
   goz.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: OZ });

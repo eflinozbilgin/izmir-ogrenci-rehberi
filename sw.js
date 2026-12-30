@@ -1,11 +1,12 @@
-// Site dosyaları ilk açılışta cihaza kaydedilir. Ayrıntılı harita karolarından yalnızca gezilenler saklanır.
-// Dosya değişince SURUM'u artır.
-const SURUM = 'rehber-17', KARO = 'karo-2', ENCOK = 700, TAZE = 30 * 864e5;
+// Site dosyaları ilk açılışta cihaza kaydedilir. İl verileri açıldıkça VERI deposuna eklenir (uygulama.js, ilSakla).
+// Ayrıntılı harita karolarından yalnızca gezilenler saklanır.
+// Dosya değişince SURUM'u, data/il veya data/yol değişince VERI'yi (burada ve uygulama.js'te) artır.
+const SURUM = 'rehber-24', VERI = 'veri-2', KARO = 'karo-2', ENCOK = 700, TAZE = 30 * 864e5;
 const DOSYA = ['./', 'index.html', 'stil.css', 'uygulama.js', 'erisim.js', 'dil.js', 'cevrimdisi.js', 'rota.js', 'manifest.webmanifest', 'simge.svg', 'simge-192.png', 'simge-512.png',
-  'lib/leaflet.js', 'lib/leaflet.css', 'data/yerler.js', 'data/ingilizce.js', 'data/yol.js', 'data/altlik.js',
+  'lib/leaflet.js', 'lib/leaflet.css', 'data/iller.js', 'data/ingilizce.js', 'data/altlik.js',
   'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
 addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYA.map(d => new Request(d, { cache: 'reload' })))).then(() => skipWaiting())));
-addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(rehber|karo)-/.test(k) && k !== SURUM && k !== KARO).map(k => caches.delete(k)))).then(() => clients.claim())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(rehber|karo|veri)-/.test(k) && k !== SURUM && k !== KARO && k !== VERI).map(k => caches.delete(k)))).then(() => clients.claim())));
 let sayac = 0;
 async function karo(q) {
   const c = await caches.open(KARO), u = new URL(q.url), m = /\/(\d+\/\d+\/\d+)\.pbf$/.exec(u.pathname);
@@ -23,5 +24,5 @@ addEventListener('fetch', e => {
   if (u.hostname === 'tiles.openfreemap.org') return e.respondWith(karo(e.request));
   if (u.origin !== location.origin) return;
   // Önce kayıtlı kopya; yoksa ağ.
-  e.respondWith(caches.open(SURUM).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+  e.respondWith(caches.open(/\/data\/(il|yol)\//.test(u.pathname) ? VERI : SURUM).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });

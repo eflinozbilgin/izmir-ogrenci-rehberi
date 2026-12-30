@@ -5,7 +5,7 @@
   function betik(src) {
     return new Promise((tamam, hata) => {
       const s = document.createElement('script');
-      s.src = src; s.onload = tamam; s.onerror = () => hata(new Error(src + ' yüklenemedi'));
+      s.src = src; s.onload = () => { s.remove(); tamam(); }; s.onerror = () => { s.remove(); hata(new Error(src + ' yüklenemedi')); };
       document.head.appendChild(s);
     });
   }
@@ -21,11 +21,14 @@
   const HUCRE = 0.02;
   const anahtar = (y, x) => Math.floor(y / HUCRE) * 100000 + Math.floor(x / HUCRE);
 
-  let yolSozu, altlikSozu;
-  // Yol ağını bir kez yükler ve dizine alır (hem altlık hem rota kullanır).
+  // Seçili il: yol ağı ve mahalle/köy adları ile birlikte değişir.
+  let il = '35', ilAd = [], altlikSozu; const yolDepo = new Map();
+  function ilKoy(k, ad) { il = k; ilAd = ad.map(p => ({ t: p[0], n: p[1], x: mx(p[3]), y: my(p[2]) })); }
+  // Seçili ilin yol ağını bir kez yükler ve dizine alır (hem altlık hem rota kullanır). Bellekte en çok iki il durur.
   function yollar() {
-    return yolSozu ||= betik('data/yol.js').then(() => {
-      const e = window.YOL.e, n = e.length / 6, K = new Array(n), dizin = new Map();
+    const no = il; if (yolDepo.has(no)) return yolDepo.get(no);
+    const soz = betik('data/yol/' + no + '.js').then(() => {
+      const V = window.YOL; window.YOL = null; const e = V.e, n = e.length / 6, K = new Array(n), dizin = new Map();
       for (let i = 0; i < n; i++) {
         const j = i * 6, f = e[j + 2], g = coz(e[j + 5]);
         const k = K[i] = { a: e[j], b: e[j + 1], c: f & 7, bag: !!(f & 8), tek: !!(f & 16), donel: !!(f & 32), ad: e[j + 3], m: e[j + 4], g };
@@ -38,18 +41,20 @@
         }
         for (const h of gor) { const l = dizin.get(h); l ? l.push(i) : dizin.set(h, [i]); }
       }
-      window.YOL.e = null;
-      return { v: window.YOL.v, n: window.YOL.n, K, dizin };
+      return { v: V.v, n: V.n, K, dizin };
     });
+    soz.catch(() => yolDepo.delete(no)); yolDepo.set(no, soz); if (yolDepo.size > 2) yolDepo.delete(yolDepo.keys().next().value);
+    return soz;
   }
   function altlik() {
-    return altlikSozu ||= betik('data/altlik.js').then(() => ({
-      kara: window.ALTLIK.kara.map(h => {
+    const alan = h => {
         const w = coz(h[0]).map(p => [mx(p[1]), my(p[0])]);
         let a = 1, b = 1, c = 0, d = 0;
         for (const p of w) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); }
         return { w, k: [a, b, c, d] };
-      }),
+    };
+    return altlikSozu ||= betik('data/altlik.js').then(() => ({
+      kara: window.ALTLIK.kara.map(alan), su: window.ALTLIK.su.map(alan),
       ad: window.ALTLIK.ad.map(p => ({ t: p[0], n: p[1], x: mx(p[3]), y: my(p[2]) }))
     }));
   }
@@ -132,14 +137,14 @@
       t.width = s.x * o; t.height = s.y * o;
       const c = t.getContext('2d'), v = Math.min(14, k.z - 1), d = k.z - 1 - v;
       Promise.all([altlik(), vektor(v, k.x >> d, k.y >> d)]).then(([A, V]) => this.cizVektor(c, k, s.x, o, A, V, d))
-        .catch(() => Promise.all([altlik(), yollar()]).then(([A, Y]) => this.ciz(c, k, s.x, o, A, Y))).then(() => bitti(null, t), h => bitti(h, t));
+        .catch(() => Promise.all([altlik(), yollar().catch(() => ({ K: [], dizin: new Map() }))]).then(([A, Y]) => this.ciz(c, k, s.x, o, A, Y))).then(() => bitti(null, t), h => bitti(h, t));
       return t;
     },
     adlar(A, z) {
-      this._ad ||= {};
+      if (this._il !== il) { this._il = il; this._ad = {}; }
       if (this._ad[z]) return this._ad[z];
       const enCok = z < 9 ? 0 : z < 12 ? 1 : z < 13 ? 2 : 3, D = 256 * 2 ** z, dolu = new Map(), l = [];
-      for (const p of A.ad) {
+      for (const p of A.ad.concat(ilAd)) {
         if (p.t > enCok) continue;
         const X = p.x * D, Y = p.y * D, gx = Math.floor(X / 90), gy = Math.floor(Y / 30); let bos = true;
         for (let a = -1; a < 2 && bos; a++) for (let b = -1; b < 2; b++) if (dolu.has((gx + a) + ',' + (gy + b))) { bos = false; break; }
@@ -178,8 +183,9 @@
       c.setTransform(o, 0, 0, o, 0, 0); c.fillStyle = R.deniz; c.fillRect(0, 0, s, s);
       const x0 = (X - 4) / D, y0 = (Q - 4) / D, x1 = (X + s + 4) / D, y1 = (Q + s + 4) / D;
       const yol = w => { for (let i = 0; i < w.length; i++) { const a = w[i][0] * D - X, b = w[i][1] * D - Q; i ? c.lineTo(a, b) : c.moveTo(a, b); } };
-      c.fillStyle = R.kara; c.strokeStyle = R.kiyi; c.lineWidth = 1;
-      for (const p of A.kara) {
+      c.strokeStyle = R.kiyi; c.lineWidth = 1;
+      for (const [l, renk] of [[A.kara, R.kara], [A.su, R.deniz]]) for (const p of l) {
+        c.fillStyle = renk;
         if (p.k[0] > x1 || p.k[2] < x0 || p.k[1] > y1 || p.k[3] < y0) continue;
         c.beginPath(); yol(p.w); c.closePath(); c.fill(); c.stroke();
       }
@@ -193,5 +199,5 @@
       this.adYaz(c, k, s, A);
     }
   });
-  window.Cevrimdisi = { yollar, altlik, coz, anahtar, HUCRE, Katman };
+  window.Cevrimdisi = { betik, ilKoy, yollar, altlik, coz, anahtar, HUCRE, Katman };
 })();

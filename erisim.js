@@ -38,7 +38,7 @@
   addEventListener('DOMContentLoaded', () => {
     const $ = i => document.getElementById(i), p = $('erisim');
     function ciz() {
-      const onek = { standart: ['#B0307F', '#B3530A', '#0B7A75', '#2F7D3B', '#C9302A'], rg: ['#4B2A7B', '#6B4A00', '#0067C5', '#5F6B75', '#2B2B2B'], by: ['#8E44AD', '#7A0014', '#0B3D91', '#1A1A1A', '#C62828'], gri: ['#333', '#555', '#777', '#999', '#BBB'] };
+      const onek = { standart: ['#B0307F', '#B3530A', '#0B7A75', '#2F7D3B', '#C9302A', '#4A55B5'], rg: ['#4B2A7B', '#6B4A00', '#0067C5', '#5F6B75', '#2B2B2B', '#9A4F86'], by: ['#8E44AD', '#7A0014', '#0B3D91', '#1A1A1A', '#C62828', '#00736B'], gri: ['#333', '#555', '#777', '#999', '#BBB'] };
       $('erisimIc').innerHTML = `<fieldset><legend>Renk görüşü</legend><div class="renkler">${RENK.map(([k, ad, al]) => `<label class="cip"><input type="radio" name="renk" value="${k}"${a.renk === k ? ' checked' : ''}><span>${ad}<br><small>${al}</small><i aria-hidden="true">${onek[k].map(c => `<b style="background:${c}"></b>`).join('')}</i></span></label>`).join('')}</div></fieldset>
       <fieldset><legend>Yazı boyutu</legend><div class="cipler">${YAZI.map(([k, ad]) => `<label class="cip"><input type="radio" name="yazi" value="${k}"${a.yazi === k ? ' checked' : ''}><span>${ad}</span></label>`).join('')}</div></fieldset>
       <fieldset><legend>Kullanım</legend>${ANAHTAR.map(([k, ad, al]) => `<label class="anahtar"><span><strong>${ad}</strong><small>${al}</small></span><input type="checkbox" role="switch" name="${k}"${a[k] ? ' checked' : ''}></label>`).join('')}</fieldset>`;

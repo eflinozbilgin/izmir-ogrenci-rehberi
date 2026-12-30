@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>İzmir Öğrenci Rehberi</title>
-<meta name="description" content="İzmir'de okuyanlar için kampüs, gezi, kafe, kütüphane, eczane ve hastane haritası. İnternetsiz de çalışır.">
+<title>Türkiye Öğrenci Rehberi</title>
+<meta name="description" content="Türkiye'nin 81 ilinde okuyanlar için kampüs, yurt, gezi, kafe, kütüphane, eczane, hastane, market ve ATM haritası. İnternetsiz de çalışır.">
 <meta name="theme-color" content="#FFE2BD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="simge.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <body>
 <a class="atla" href="#panel" id="atla">Haritayı atla, listeye geç</a>
 <header class="ust">
-  <h1>İzmir Öğrenci Rehberi</h1>
+  <div class="marka"><h1>Öğrenci Rehberi</h1><button type="button" id="ilAc" aria-haspopup="dialog"><span id="ilAd">İl seç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
   <nav class="sekmeler" id="sekmeler" aria-label="Bölümler"></nav>
   <div class="ustD"><button type="button" class="dilD" id="dil" translate="no">EN</button>
   <button type="button" class="erisimD" id="erisimAc" aria-haspopup="dialog" aria-label="Erişilebilirlik ayarları"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1.200" fill="currentColor"/><path d="M7 10.500c3.300.8 6.700.8 10 0M12 11.200V14l-2.500 4M12 14l2.500 4"/></svg><span>Erişilebilirlik</span></button></div>
@@ -53,11 +53,16 @@
   <form class="kaydir" id="erisimIc"></form>
   <div class="fAlt"><button type="button" class="metinD" id="erisimSifirla">Varsayılana dön</button><button type="button" class="ana" id="erisimTamam">Tamam</button></div>
 </dialog>
+<dialog class="erisim iller" id="iller" aria-labelledby="illerB">
+  <div class="fBas"><h2 id="illerB">Hangi ildesin?</h2><button type="button" class="yuvarlak" id="illerKapat" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="ilUst"><label class="arama"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 5 5"/></svg><input id="ilAra" type="search" autocomplete="off" placeholder="İl adı veya plaka" aria-label="İl ara"></label><button type="button" class="ikincil" id="ilKonum">Konumumdan bul</button></div>
+  <div class="kaydir" id="ilListe"></div>
+</dialog>
 <div class="bildirim" id="bildirim" role="status" hidden></div>
 <input type="file" id="yedekDosya" accept="application/json,.json" hidden>
 <script src="erisim.js"></script>
 <script src="lib/leaflet.js"></script>
-<script src="data/yerler.js"></script>
+<script src="data/iller.js"></script>
 <script src="data/ingilizce.js"></script>
 <script src="dil.js"></script>
 <script src="cevrimdisi.js"></script>
