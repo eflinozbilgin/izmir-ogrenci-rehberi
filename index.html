@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İzmir Öğrenci Rehberi</title>
+<meta name="description" content="İzmir'de okuyanlar için kampüs, gezi, kafe, kütüphane, eczane ve hastane haritası. İnternetsiz de çalışır.">
+<meta name="theme-color" content="#FFE2BD">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="atla" href="#panel" id="atla">Haritayı atla, listeye geç</a>
+<header class="ust">
+  <h1>İzmir Öğrenci Rehberi</h1>
+  <nav class="sekmeler" id="sekmeler" aria-label="Bölümler"></nav>
+  <div class="ustD"><button type="button" class="dilD" id="dil" translate="no">EN</button>
+  <button type="button" class="erisimD" id="erisimAc" aria-haspopup="dialog" aria-label="Erişilebilirlik ayarları"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1.200" fill="currentColor"/><path d="M7 10.500c3.300.8 6.700.8 10 0M12 11.200V14l-2.500 4M12 14l2.500 4"/></svg><span>Erişilebilirlik</span></button></div>
+</header>
+<main>
+  <div id="harita" aria-label="Harita"></div>
+
+  <div class="secim" id="secim" hidden><span>Haritada bulunduğun yere dokun</span><button type="button" id="secimIptal">Vazgeç</button></div>
+
+  <button type="button" class="konumum" id="konumum"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Konumum</span></button>
+  <a class="konumum tamEkran" id="tamEkran" href="./" target="_blank" rel="noopener" aria-label="Tam ekran aç" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Tam ekran aç</span></a>
+
+  <aside class="panel" id="panel" aria-label="Yerler">
+    <button type="button" class="tutamac" id="tutamac" aria-label="Paneli büyüt veya küçült"><i></i></button>
+    <div class="gorunum" id="gListe">
+      <div class="aramaSatir">
+        <label class="arama"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 5 5"/></svg><input id="ara" type="search" autocomplete="off" aria-label="Yer ara"></label>
+        <button type="button" class="filtreAc" id="filtreAc" aria-expanded="false" aria-controls="filtre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtrele<b id="filtreSayi" hidden></b></button>
+      </div>
+      <div class="ozet"><span id="sayac" aria-live="polite"></span><button type="button" class="metinD" id="temizle" hidden>Filtreleri kaldır</button></div>
+      <div class="kaydir" id="liste"></div>
+    </div>
+    <div class="gorunum" id="gDetay" hidden></div>
+    <div class="gorunum" id="gRota" hidden></div>
+    <section class="filtre" id="filtre" aria-label="Filtreler" inert>
+      <div class="fBas"><h2>Ne arıyorsun?</h2><button type="button" class="yuvarlak" id="filtreKapat" aria-label="Filtreleri kapat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="kaydir" id="filtreIc"></div>
+      <div class="fAlt"><button type="button" class="metinD" id="fSifirla">Sıfırla</button><button type="button" class="ana" id="fUygula"></button></div>
+    </section>
+  </aside>
+  <button type="button" class="panelAc" id="panelAc" aria-label="Paneli gizle" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+</main>
+<dialog class="erisim" id="erisim" aria-labelledby="erisimB">
+  <div class="fBas"><h2 id="erisimB">Erişilebilirlik</h2><button type="button" class="yuvarlak" id="erisimKapat" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <form class="kaydir" id="erisimIc"></form>
+  <div class="fAlt"><button type="button" class="metinD" id="erisimSifirla">Varsayılana dön</button><button type="button" class="ana" id="erisimTamam">Tamam</button></div>
+</dialog>
+<div class="bildirim" id="bildirim" role="status" hidden></div>
+<input type="file" id="yedekDosya" accept="application/json,.json" hidden>
+<script src="erisim.js"></script>
+<script src="lib/leaflet.js"></script>
+<script src="data/yerler.js"></script>
+<script src="data/ingilizce.js"></script>
+<script src="dil.js"></script>
+<script src="cevrimdisi.js"></script>
+<script src="rota.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
