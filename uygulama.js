@@ -204,7 +204,7 @@
     <dl class="bilgi">${S.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <p class="kaynak">Kaynak: ${/^https?:\/\//.test(p.u || '') ? `<a target="_blank" rel="noopener" href="${esc(p.u)}">${esc(p.k)}</a>` : esc(p.k)}. Saatler değişebilir, gitmeden teyit et.</p></div></div>`;
     if (!sonuc.length) sonuc = suz();
-    odakla(p.y, p.x, Math.max(harita.getZoom(), 16), sessiz); isaretCiz(); if (!sessiz) $('gDetay').querySelector('h2').focus({ preventScroll: true }); adres();
+    odakla(p.y, p.x, sessiz ? 16 : Math.max(harita.getZoom(), 16), sessiz); isaretCiz(); if (!sessiz) $('gDetay').querySelector('h2').focus({ preventScroll: true }); adres();
   }
   let notZ = 0, notIs = null;
   function notBitir() { if (notIs) { clearTimeout(notZ); const i = notIs; notIs = null; i(); } }

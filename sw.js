@@ -1,6 +1,6 @@
 // Site dosyaları ilk açılışta cihaza kaydedilir. Ayrıntılı harita karolarından yalnızca gezilenler saklanır.
 // Dosya değişince SURUM'u artır.
-const SURUM = 'rehber-16', KARO = 'karo-2', ENCOK = 700, TAZE = 30 * 864e5;
+const SURUM = 'rehber-17', KARO = 'karo-2', ENCOK = 700, TAZE = 30 * 864e5;
 const DOSYA = ['./', 'index.html', 'stil.css', 'uygulama.js', 'erisim.js', 'dil.js', 'cevrimdisi.js', 'rota.js', 'manifest.webmanifest', 'simge.svg', 'simge-192.png', 'simge-512.png',
   'lib/leaflet.js', 'lib/leaflet.css', 'data/yerler.js', 'data/ingilizce.js', 'data/yol.js', 'data/altlik.js',
   'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
